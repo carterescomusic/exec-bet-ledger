@@ -42,9 +42,11 @@ function espnGame(event) {
       if (amount===null) continue;
       const label = teams[side] ?? side[0].toUpperCase()+side.slice(1);
       const line = current.line ?? current.spread ?? current.overUnder ?? (kind==='Total'?offer.overUnder:null);
+      // ESPN writes totals as o224.5 and u224.5; the label already says Over or Under.
+      const shownLine = typeof line==='string' ? line.replace(/^[ou](?=\d)/i,'') : line;
       if (kind!=='Moneyline' && (line==null || line==='')) continue;
       quotes.push({group:market+':'+side,kind,label:kind==='Moneyline'?label+' moneyline':label,
-        line,price:amount,book,at:null});
+        line:shownLine,price:amount,book,at:null});
     }
   }
   return {id:event.id,name:event.shortName ?? event.name,date:event.date,status:event.status?.type?.shortDetail,

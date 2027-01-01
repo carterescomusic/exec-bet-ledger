@@ -189,7 +189,7 @@ byId('watch').onclick=()=>{
 byId('propForm').onsubmit=event=>{
   event.preventDefault();
   const item=prop();
-  if (item) location.href='ledger.html?'+new URLSearchParams({league:'NBA',matchup:item.name,pick:label(item),odds:item.odds});
+  if (item) location.href='ledger.html?'+new URLSearchParams({league:'NBA',pick:label(item),odds:item.odds});
 };
 team.onchange=()=>loadRoster();
 player.onchange=loadGames;

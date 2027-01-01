@@ -2,19 +2,22 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101312"><meta name="description" content="Your personal sports betting ledger."><title>Exec Bet Ledger</title>
 <style>
 :root{color-scheme:dark;--bg:#101312;--panel:#191e1b;--edge:#303a32;--ink:#f0f4ef;--muted:#aebbb0;--lime:#d0fa78;--red:#ffaaa2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}header{border-bottom:1px solid var(--edge)}.bar,main{max-width:1120px;margin:auto;padding:18px 24px}.bar,.heading,.tools,.actions,.rowhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:.05em}.mark{background:var(--lime);color:#17210f;border-radius:8px;padding:7px;margin-right:10px}main{padding-top:42px}h1{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1;letter-spacing:-.065em;margin:0 0 12px}h2{margin:0;font-size:1.45rem}p{color:var(--muted);margin:0}button,input,select{font:inherit;border:1px solid var(--edge);border-radius:9px;padding:10px 12px;background:#141915;color:var(--ink);min-height:44px}button{cursor:pointer;font-weight:650}button:hover{border-color:var(--lime)}:focus-visible{outline:2px solid var(--lime);outline-offset:2px}.primary{background:var(--lime);color:#142010;border-color:transparent}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0}.card,.ledger{background:var(--panel);border:1px solid var(--edge);border-radius:14px}.card{padding:18px}.card:first-child{background:#222c1d}.card span,.meta,label{color:var(--muted);font-size:.875rem}.card strong{display:block;margin-top:9px;font-size:clamp(1.25rem,3vw,2rem);font-variant-numeric:tabular-nums}.positive{color:var(--lime)}.negative{color:var(--red)}.ledger{padding:18px}.empty{padding:48px 12px;text-align:center}.empty strong{display:block;margin-bottom:8px}.entry{padding:14px 0;border-bottom:1px solid var(--edge)}.entry:first-child{border-top:1px solid var(--edge)}.entry:last-child{border-bottom:0}.entry p{margin-top:4px;overflow-wrap:anywhere}.entry strong{overflow-wrap:anywhere}.tools{margin:16px 0;justify-content:flex-start}.tools input{flex:1;min-width:145px}footer{padding:18px 0;color:var(--muted);font-size:.875rem}dialog{width:min(520px,calc(100% - 28px));border:1px solid var(--edge);border-radius:14px;background:var(--panel);color:var(--ink);padding:22px;max-height:90dvh}dialog::backdrop{background:#000a}form{display:grid;gap:14px;margin-top:16px}label{display:grid;gap:5px}label input,label select{width:100%;min-width:0}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{justify-content:flex-end}.error{color:var(--red)}@media(max-width:620px){.bar,main{padding-inline:14px}main{padding-top:26px}.stats{grid-template-columns:repeat(2,1fr)}.ledger{padding:12px}}
-.close-fields{border:1px solid var(--edge);padding:12px;border-radius:9px;margin:0;display:grid;gap:10px}.close-fields[hidden],.fields[hidden],label[hidden],#closing[hidden]{display:none}.close-fields legend{padding:0 5px}</style></head><body>
+.close-fields{border:1px solid var(--edge);padding:12px;border-radius:9px;margin:0;display:grid;gap:10px}.close-fields[hidden],.fields[hidden],label[hidden],#closing[hidden],#recovery[hidden]{display:none}.close-fields legend{padding:0 5px}.stats{grid-template-columns:repeat(5,1fr)}#recovery{border-color:var(--red);margin-top:20px}#recovery .actions{justify-content:flex-start;margin-top:12px}@media(max-width:960px){.stats{grid-template-columns:repeat(2,1fr)}.card:first-child{grid-column:1/-1}}</style></head><body>
 <header><div class="bar"><div class="brand"><span class="mark">CE</span> EXEC BET LEDGER</div><a href="/" style="color:var(--lime)">Game research</a><a href="markets.html" style="color:var(--lime)">Markets</a><a href="props.html" style="color:var(--lime)">NBA props</a><button id="bankButton">Set bankroll</button></div></header>
 <main><section class="heading"><div><h1>Bet tracker</h1><p>Track your wagers, results, and bankroll.</p></div><button class="primary" id="add">+ Log bet</button></section>
+<section class="ledger" id="recovery" role="alert" hidden><strong>Some saved bets could not be read</strong><p id="recoveryText"></p><div class="actions"><button id="recoverySave" type="button">Download the original data</button><button id="recoveryClear" type="button">Delete this copy</button></div></section>
 <section class="stats" aria-label="Betting summary">
 <div class="card"><span>Available bankroll</span><strong id="bank" class="positive"></strong></div>
 <div class="card"><span>Net profit / loss</span><strong id="profit"></strong></div>
+<div class="card"><span>ROI</span><strong id="roi"></strong><span id="settled"></span></div>
 <div class="card"><span>Pending stakes</span><strong id="risk"></strong></div>
 <div class="card"><span>Win rate</span><strong id="rate"></strong><span id="record"></span></div>
 </section>
-<section class="ledger"><div class="heading"><h2>Bet history</h2><button id="export">Export CSV</button></div><div class="tools"><input id="search" type="search" aria-label="Search bets" placeholder="Search picks, leagues, or books"><select id="filter" aria-label="Filter by result"><option value="">All results</option><option>Pending</option><option>Won</option><option>Lost</option><option>Push</option><option>Void</option><option>Cash out</option></select></div><p id="closeSummary" class="meta"></p><div id="entries"></div></section>
-<footer>Saved in this browser. Export your history to keep a copy.</footer><p id="message" class="error" role="status"></p></main>
+<section class="ledger"><div class="heading"><h2>Bet history</h2><div class="actions"><button id="import" type="button">Import CSV</button><button id="export">Export CSV</button><input id="importFile" type="file" accept=".csv,text/csv" aria-label="CSV file to import" hidden></div></div><div class="tools"><input id="search" type="search" aria-label="Search bets" placeholder="Search picks, games, leagues, or books"><select id="filter" aria-label="Filter by result"><option value="">All results</option><option>Pending</option><option>Won</option><option>Lost</option><option>Push</option><option>Void</option><option>Cash out</option></select></div><p id="closeSummary" class="meta"></p><div id="entries"></div></section>
+<footer>Saved in this browser. Export your history to keep a copy, and import that CSV to restore it. Your starting bankroll is not in the CSV.</footer><p id="message" class="error" role="status"></p></main>
 <dialog id="editor"><h2 id="editorTitle">Log bet</h2><form id="betForm">
 <label>Pick or parlay legs<input name="pick" required maxlength="250" placeholder="e.g. Lakers +4.5"></label>
+<label>Game<input name="matchup" maxlength="120" placeholder="Optional, e.g. LAL @ BOS"></label>
 <div class="fields"><label>Sport or league<input name="sport" maxlength="48" placeholder="e.g. NBA"></label><label>Sportsbook<input name="book" maxlength="48" placeholder="Optional"></label></div>
 <div class="fields"><label>Date placed<input name="date" type="date" required></label><label>Bet type<select name="type"><option>Straight</option><option>Parlay</option></select></label></div>
 <div class="fields"><label>Stake ($)<input name="stake" type="number" min=".01" max="100000000" step=".01" required></label><label>American odds<input name="odds" required inputmode="text" maxlength="9" placeholder="e.g. -110 or +150"></label></div>
@@ -34,26 +37,39 @@
 <div class="actions"><button id="remove" type="button" hidden>Delete</button><button type="button" data-close="editor">Cancel</button><button class="primary" type="submit">Save bet</button></div>
 </form></dialog>
 <dialog id="bankEditor"><h2>Set bankroll</h2><form id="bankForm"><label>Starting bankroll ($)<input name="amount" type="number" min="0" max="1000000000" step=".01" required></label><p>Available bankroll equals your starting balance plus settled profit or loss, minus pending stakes.</p><div class="actions"><button type="button" data-close="bankEditor">Cancel</button><button class="primary" type="submit">Save bankroll</button></div></form></dialog>
-<script src="closing.js"></script><script src="stamp.js"></script><script>
+<script src="ledger-core.js"></script><script src="closing.js"></script><script src="stamp.js"></script><script>
 const byId = id => document.getElementById(id);
 const key = 'exec-bet-ledger-v1';
+const damagedPrefix = 'exec-bet-ledger-damaged-';
 let data = {starting:null,bets:[]};
-try { const saved = localStorage.getItem(key); if (saved) data = JSON.parse(saved); }
-catch { byId('message').textContent = 'Saved data could not be loaded.'; }
+let unsafe = null; // Original data that could not be copied. Saving stays off so it is not overwritten.
 const dollars = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
-const round = n => Math.round((n + Number.EPSILON) * 100) / 100;
-function winProfit(stake, odds) {
-  return round(stake * (odds > 0 ? odds / 100 : 100 / -odds));
+function damagedCopies() {
+  try { return Object.keys(localStorage).filter(name => name.startsWith(damagedPrefix)).sort(); }
+  catch { return []; }
 }
-function net(bet) {
-  switch (bet.status) {
-    case 'Won': return winProfit(bet.stake,bet.odds);
-    case 'Lost': return -bet.stake;
-    case 'Cash out': return round(bet.cash - bet.stake);
-    default: return 0;
-  }
+function loadSaved() {
+  let raw = null;
+  try { raw = localStorage.getItem(key); }
+  catch { byId('message').textContent = 'Browser storage is unavailable. Changes could not be saved.'; }
+  const result = readLedger(raw);
+  data = result.data;
+  unsafe = null;
+  if (!result.damaged) return;
+  try {
+    if (!damagedCopies().some(name => localStorage.getItem(name) === raw)) localStorage.setItem(damagedPrefix + Date.now(),raw);
+  } catch { unsafe = raw; }
+}
+function renderRecovery() {
+  const copies = damagedCopies();
+  byId('recovery').hidden = !copies.length && unsafe === null;
+  byId('recoveryClear').hidden = !copies.length;
+  byId('recoveryText').textContent = unsafe !== null
+    ? 'This browser has no room for a safety copy, so saving is off. Download the original data, free up browser storage, then reload.'
+    : 'Every readable bet is shown below. The original data was kept as a separate copy in this browser.';
 }
 function save(next) {
+  if (unsafe !== null) { byId('message').textContent = 'Saving is off until the original data is safe. See the notice above.'; return false; }
   try { localStorage.setItem(key,JSON.stringify(next)); }
   catch { byId('message').textContent = 'Browser storage is unavailable. Changes could not be saved.'; return false; }
   byId('message').textContent = '';
@@ -69,13 +85,15 @@ function node(tag,value,className) {
 }
 const oddsText = odds => odds > 0 ? '+' + odds : String(odds);
 function render() {
-  const profit = round(data.bets.reduce((sum,b) => sum + net(b),0));
-  const risk = round(data.bets.reduce((sum,b) => sum + (b.status === 'Pending' ? b.stake : 0),0));
-  const wins = data.bets.filter(b => b.status === 'Won').length;
-  const losses = data.bets.filter(b => b.status === 'Lost').length;
-  byId('bank').textContent = data.starting === null ? '—' : dollars.format(round(data.starting + profit - risk));
+  renderRecovery();
+  const {profit,risk,settled,roi,bank,wins,losses} = summarize(data);
+  const tone = value => value < 0 ? 'negative' : value > 0 ? 'positive' : '';
+  byId('bank').textContent = bank === null ? '—' : dollars.format(bank);
   byId('profit').textContent = dollars.format(profit);
-  byId('profit').className = profit < 0 ? 'negative' : profit > 0 ? 'positive' : '';
+  byId('profit').className = tone(profit);
+  byId('roi').textContent = roi === null ? '—' : (roi > 0 ? '+' : '') + roi.toFixed(1) + '%';
+  byId('roi').className = tone(roi);
+  byId('settled').textContent = 'on ' + dollars.format(settled) + ' settled';
   byId('risk').textContent = dollars.format(risk);
   byId('rate').textContent = wins + losses ? Math.round(100 * wins / (wins + losses)) + '%' : '—';
   byId('record').textContent = wins + ' won · ' + losses + ' lost';
@@ -89,7 +107,7 @@ function render() {
   const filter = byId('filter').value;
   const query = byId('search').value.trim().toLowerCase();
   const visible = data.bets.filter(b => (!filter || b.status === filter) &&
-    [b.pick,b.book,b.sport,b.type].join(' ').toLowerCase().includes(query))
+    [b.pick,b.matchup,b.book,b.sport,b.type].join(' ').toLowerCase().includes(query))
     .sort((a,b) => b.date.localeCompare(a.date));
   const entries = byId('entries');
   entries.replaceChildren();
@@ -107,7 +125,7 @@ function render() {
     const details = node('div','');
     const result = bet.status === 'Pending' ? bet.status : bet.status + ' · ' + dollars.format(net(bet));
     details.append(node('strong',bet.pick),
-      node('p',[bet.date,bet.sport,bet.book,bet.type].filter(Boolean).join(' · '),'meta'),
+      node('p',[bet.matchup,bet.date,bet.sport,bet.book,bet.type].filter(Boolean).join(' · '),'meta'),
       node('p',dollars.format(bet.stake) + ' at ' + oddsText(bet.odds) + ' · ' + result,'meta'));
     const comparison = compareClose(bet);
     if (comparison) {
@@ -163,9 +181,6 @@ function refreshForm() {
   byId('estimate').textContent = stake > 0 && validOdds(fields.odds.value)
     ? 'Potential payout ' + dollars.format(stake + winProfit(stake,odds)) + ' including stake' : '';
 }
-function validOdds(value) {
-  return /^[+-]?\d+$/.test(value.trim()) && Math.abs(Number(value)) >= 100 && Math.abs(Number(value)) <= 1000000;
-}
 function openBet(bet) {
   form.reset();
   selected = bet?.id ?? null;
@@ -180,7 +195,7 @@ function openBet(bet) {
       fields.closeLine.value = bet.close.line ?? '';
       fields.closeSide.value = bet.close.side ?? 'Over';
     }
-    for (const field of ['pick','sport','book','date','type','stake','odds','status','cash']) {
+    for (const field of ['pick','matchup','sport','book','date','type','stake','odds','status','cash']) {
       fields[field].value = bet[field] ?? '';
     }
   } else {
@@ -209,9 +224,9 @@ form.onsubmit = event => {
   const {market,closeOdds,takenLine,closeLine,closeSide,...details} = values;
   const close = market ? {market,odds:Number(closeOdds),
     taken:market==='Moneyline'?null:Number(takenLine),line:market==='Moneyline'?null:Number(closeLine),side:closeSide} : null;
-  const bet = {...details,close,id:selected ?? crypto.randomUUID(),pick:values.pick.trim(),
+  const bet = {...details,close,id:selected ?? crypto.randomUUID(),pick:values.pick.trim(),matchup:values.matchup.trim(),
     odds:Number(values.odds),stake:Number(values.stake),cash:values.status === 'Cash out' ? Number(values.cash) : null};
-  const bets = selected ? data.bets.map(b => b.id === selected ? bet : b) : [bet,...data.bets];
+  const bets = data.bets.some(b => b.id === selected) ? data.bets.map(b => b.id === selected ? bet : b) : [bet,...data.bets];
   if (save({...data,bets})) byId('editor').close();
   else { error.textContent = byId('message').textContent; error.hidden = false; }
 };
@@ -231,22 +246,59 @@ byId('search').oninput = render;
 byId('filter').onchange = render;
 for (const button of document.querySelectorAll('[data-close]')) button.onclick = () => byId(button.dataset.close).close();
 byId('export').onclick = () => {
-  const cell = value => '"' + String(typeof value === 'string' && /^[\s]*[=+@-]/.test(value) ? "'" + value : value).replaceAll('"','""') + '"';
-  const rows = [['Date','Pick','Sport','Sportsbook','Type','Stake USD','American odds','Result','Cash-out payout USD','Net USD','Closing market','Taken line','Closing line','Closing American odds'],
-    ...data.bets.map(b => [b.date,b.pick,b.sport,b.book,b.type,b.stake,b.odds,b.status,b.cash ?? '',b.status === 'Pending' ? '' : net(b),b.close?.market ?? '',b.close?.taken ?? '',b.close?.line ?? '',b.close?.odds ?? ''])];
-  const url = URL.createObjectURL(new Blob([rows.map(row => row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  const url = URL.createObjectURL(new Blob([toCSV(data.bets)],{type:'text/csv;charset=utf-8'}));
+  download(url,'exec-bet-history.csv');
+};
+function download(url,name) {
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'exec-bet-history.csv';
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+byId('import').onclick = () => byId('importFile').click();
+byId('importFile').onchange = async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  if (!file) return;
+  const count = (number,word) => number + ' ' + word + (number === 1 ? '' : 's');
+  try {
+    const plan = planImport(await file.text(),data.bets);
+    const notes = [];
+    if (plan.duplicates) notes.push(count(plan.duplicates,'bet') + ' already here.');
+    if (plan.skipped.length) notes.push(count(plan.skipped.length,'row') + ' could not be read: ' +
+      plan.skipped.slice(0,5).map(item => 'row ' + item.row + ' (' + item.problem + ')').join(', ') + (plan.skipped.length > 5 ? ', and more.' : '.'));
+    if (!plan.added.length) byId('message').textContent = ['No new bets to import.',...notes].join(' ');
+    else if (confirm(['Import ' + count(plan.added.length,'bet') + '?',...notes,'Your current bets will not change.'].join('\n'))
+      && save({...data,bets:[...plan.added,...data.bets]}))
+      byId('message').textContent = ['Imported ' + count(plan.added.length,'bet') + '.',...notes].join(' ');
+  } catch (error) {
+    byId('message').textContent = error.message || 'The CSV file could not be read.';
+  } finally {
+    input.value = '';
+  }
 };
+byId('recoverySave').onclick = () => {
+  const originals = unsafe !== null ? [unsafe] : damagedCopies().map(name => localStorage.getItem(name));
+  download(URL.createObjectURL(new Blob([originals.join('\n\n')],{type:'text/plain;charset=utf-8'})),'exec-bet-ledger-original-data.txt');
+};
+byId('recoveryClear').onclick = () => {
+  if (!confirm('Delete the original data copy? This cannot be undone.')) return;
+  // Save the readable bets first, so the damaged version is not found again on reload.
+  if (!save(data)) return;
+  for (const name of damagedCopies()) localStorage.removeItem(name);
+  render();
+};
+window.addEventListener('storage',event => {
+  if (event.key === key || event.key === null) { loadSaved(); render(); }
+});
+loadSaved();
 render();
 const research = new URLSearchParams(location.search);
-if (research.has('matchup')) {
+if (research.has('matchup') || research.has('pick')) {
   openBet();
   fields.sport.value = (research.get('league') ?? '').slice(0,48);
-  fields.pick.placeholder = research.get('matchup').slice(0,250) + ' · enter your pick';
+  fields.matchup.value = (research.get('matchup') ?? '').slice(0,120);
   if (research.has('pick')) fields.pick.value = research.get('pick').slice(0,250);
   if (research.has('book')) fields.book.value = research.get('book').slice(0,48);
   if (research.has('odds')) fields.odds.value = research.get('odds').slice(0,9);

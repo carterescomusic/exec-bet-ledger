@@ -29,7 +29,7 @@ function drawBetStamp(bet, amount, netAmount, odds) {
   const muted = '#aebbb0';
   const statusColors = {Won:'#d0fa78',Lost:'#ffaaa2',Pending:'#ffd88a','Cash out':'#a7e6ff'};
   const accent = statusColors[bet.status] ?? '#d6ded7';
-  const meta = [bet.sport,bet.book,bet.type,bet.date].filter(Boolean).join('  ·  ');
+  const meta = [bet.matchup,bet.sport,bet.book,bet.type,bet.date].filter(Boolean).join('  ·  ');
 
   ctx.font = '750 68px ' + font;
   const picks = stampLines(ctx,bet.pick,contentWidth);
